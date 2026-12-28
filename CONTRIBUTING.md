@@ -11,24 +11,31 @@
 ## 分支与提交
 
 - 从 `main` 切出功能分支：`feat/<主题>`、`fix/<主题>`、`model/<机器人>-<版本>`、`docs/<主题>`。
-- 提交信息使用祈使句，主题行不超过 72 字符；正文说明**改了什么**和**为什么**。
+- 提交信息使用 Conventional Commits（如 `feat(control): ...`、`docs: ...`、`fix(yita_alita/v101): ...`），
+  祈使句、主题行约 72 字符以内；正文说明**改了什么**和**为什么**。各仓库根目录有 `.gitmessage` 时以它为准。
 - 一个提交只做一件事，不要把格式化与逻辑改动混在一起。
+- 各仓库的 `AGENTS.md` 记录了该仓库的目录边界、Docker/本地约定和必跑校验；提交前请先阅读。
 
 ## 机器人模型改动
 
-机器人模型（MJCF / URDF / `model.yaml`）是本组织最敏感的内容，修改时请遵守：
+以 `YITA-robot` 为例，机器人模型（MJCF / URDF / `model.yaml`）修改时请遵守：
 
-- 每个机型版本使用独立目录（如 `<robot>/vNNN/`），**不要就地修改已发布版本**。
-- 同步更新该机型目录下的 `model.yaml` 与 `CHANGELOG.md`（遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 格式）。
+- 模型按机型族和版本放在 `yita_alita/vNNN/`（新版本需同时登记到 `yita_alita/model.yaml` 的 `versions` / `latest`）。
+  对已有版本目录的物理或结构修改要在 `yita_alita/CHANGELOG.md`（`[Unreleased]`）写明原因和实测数值。
+- 物理、质量、DOF、入口 MJCF 或格式变化时同步更新 `<version>/model.yaml`；只有关节名、限位、PD 增益或执行器身份
+  变化时才修改 `meta/*.yaml`（位置限位优先用 `scripts/sync_position_limits.py --apply` 从 MJCF 同步，不手改）。
 - 执行器参数（力矩上限、减速比、转子惯量、armature、`kp`/`kd`）必须能追溯到 YITA 硬件资料或实测标定。
-- 提交前运行模型校验脚本，并在 PR 中贴出结果：
+- 由 `build_mjcf.py` 生成的 MJCF 模块不要手改，改生成器或 `config/*.yaml` 后重新生成。
+- 提交前在 `YITA-robot` 根目录运行模型校验脚本（参数是 `model.yaml` 路径或 `--all`），并在 PR 中贴出结果：
 
 ```bash
-python scripts/validate_model.py <robot>/<version>
-python scripts/parallel_check.py --samples 5    # 含并联闭链的机型
+uv run python scripts/validate_model.py yita_alita/v100/model.yaml
+uv run python scripts/validate_model.py --all
+uv run python scripts/check_metadata_consistency.py
+uv run python scripts/parallel_check.py --samples 5 --dynamics   # 含并联闭链的机型（默认 yita_alita v101）
 ```
 
-- 网格文件走 Git LFS，不要直接提交大体积二进制。
+- 网格文件走 Git LFS，不要直接提交大体积二进制；DVC 管理的语料不要直接 `git add`。
 
 ## 数据与权重
 

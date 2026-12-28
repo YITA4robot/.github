@@ -13,9 +13,10 @@
 <!-- 贴出实际执行的命令与结果，不要只写"已验证"。 -->
 
 ```bash
-# 例如
-python scripts/validate_model.py yita_gr3mini/v300
-python scripts/parallel_check.py --samples 5
+# 例如（在 YITA-robot 仓库根目录）
+uv run python scripts/validate_model.py yita_alita/v100/model.yaml
+uv run python scripts/check_metadata_consistency.py
+uv run python scripts/parallel_check.py --samples 5 --dynamics
 ```
 
 ## 检查项
